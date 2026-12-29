@@ -1,0 +1,17 @@
+# Carpetas de respaldo y archivos temporales locales
+My library/
+My-Library/
+My-Library-estilo.zip
+
+# Variables de entorno y Vercel
+.env
+.env.*
+!.env.example
+.vercel/
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/

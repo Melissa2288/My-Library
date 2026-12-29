@@ -1,0 +1,27 @@
+{
+  "functions": {
+    "api/router.php": {
+      "runtime": "vercel-php@0.7.4",
+      "includeFiles": "{*.php,config/**,admin/**,api/**,uploads/**}"
+    }
+  },
+  "routes": [
+    {
+      "src": "/(config|database)(/.*)?",
+      "status": 404,
+      "dest": "/api/router.php"
+    },
+    {
+      "src": "/assets/(.*)",
+      "dest": "/assets/$1"
+    },
+    {
+      "src": "/uploads/(.*)",
+      "dest": "/uploads/$1"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/api/router.php"
+    }
+  ]
+}
