@@ -3,6 +3,7 @@ require_once "config/conexion.php";
 iniciar_sesion();
 if (isset($_SESSION["usuario_id"])) { header("Location: index.php"); exit; }
 
+$sinAdmin = !hay_admin_aprobado();
 $msg = "";
 $tipo = "error";
 $nombre = "";
@@ -24,16 +25,38 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $msg = "Las dos contraseñas no coinciden. Revísalas antes de enviar.";
     } else {
         try {
-            $sql = $pdo->prepare("INSERT INTO usuarios (nombre, correo, password_hash) VALUES (?, ?, ?)");
-            $sql->execute([$nombre, $correo, password_hash($clave, PASSWORD_DEFAULT)]);
+            $pdo->beginTransaction();
+            $admins = (int)$pdo->query("SELECT COUNT(*) FROM usuarios WHERE rol = 'admin' AND estado = 'aprobado' FOR UPDATE")->fetchColumn();
+            $esPrimerAdmin = ($admins === 0);
+            $rol = $esPrimerAdmin ? "admin" : "miembro";
+            $estado = $esPrimerAdmin ? "aprobado" : "pendiente";
+
+            $sql = $pdo->prepare("INSERT INTO usuarios (nombre, correo, password_hash, rol, estado) VALUES (?, ?, ?, ?, ?)");
+            $sql->execute([$nombre, $correo, password_hash($clave, PASSWORD_DEFAULT), $rol, $estado]);
+            $nuevoId = (int)$pdo->lastInsertId();
+            $pdo->commit();
+
+            if ($esPrimerAdmin) {
+                session_regenerate_id(true);
+                $_SESSION["usuario_id"] = $nuevoId;
+                $_SESSION["nombre"] = $nombre;
+                $_SESSION["rol"] = "admin";
+                registrar("crear", "usuarios", $nuevoId, ["nombre" => $nombre, "correo" => $correo, "rol" => "admin", "estado" => "aprobado"]);
+                flash_set("exito", "¡Bienvenido/a! Tu cuenta de administrador quedó creada y activa.");
+                header("Location: index.php");
+                exit;
+            }
+
             $tipo = "exito";
             $msg = "Solicitud enviada. Espera la aprobación del administrador para ingresar.";
             $nombre = "";
             $correo = "";
         } catch (PDOException $ex) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
             $msg = $ex->getCode() == 23000 ? "Ese correo ya está registrado. Intenta iniciar sesión." : "No se pudo registrar. Intenta de nuevo.";
         }
     }
+    $sinAdmin = !hay_admin_aprobado();
 }
 ?>
 <!DOCTYPE html>
@@ -41,12 +64,17 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Registro - Biblioteca Lancheros</title>
+  <title><?= $sinAdmin ? "Crear administrador" : "Registro" ?> - Biblioteca Lancheros</title>
   <link rel="stylesheet" href="assets/style.css">
   <script src="assets/tema.js"></script>
 </head>
 <body class="acceso">
-  <h1>Crear cuenta</h1>
+  <h1><?= $sinAdmin ? "Crear administrador" : "Crear cuenta" ?></h1>
+  <?php if ($sinAdmin): ?>
+    <div class="aviso aviso-info" role="status">
+      <strong>Primera configuración:</strong> todavía no hay administrador. Esta primera cuenta quedará aprobada automáticamente con todos los permisos.
+    </div>
+  <?php endif; ?>
   <?php if ($msg): ?>
     <div class="aviso aviso-<?= $tipo ?>" role="<?= $tipo === "error" ? "alert" : "status" ?>"><?= e($msg) ?></div>
   <?php endif; ?>
@@ -63,7 +91,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <label>Repite la contraseña
       <input type="password" name="clave2" autocomplete="new-password" required minlength="8">
     </label>
-    <button type="submit">Registrarme</button>
+    <button type="submit"><?= $sinAdmin ? "Crear administrador e ingresar" : "Registrarme" ?></button>
   </form>
   <p class="acceso-enlaces">
     <a href="login.php">Volver a ingresar</a> · <a href="bienvenida.php">Inicio</a>

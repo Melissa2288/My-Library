@@ -157,6 +157,14 @@ function es_admin() {
     return ($_SESSION["rol"] ?? "") === "admin";
 }
 
+function hay_admin_aprobado() {
+    return (int)q("SELECT COUNT(*) FROM usuarios WHERE rol = 'admin' AND estado = 'aprobado'")->fetchColumn() > 0;
+}
+
+function contar_admins_aprobados() {
+    return (int)q("SELECT COUNT(*) FROM usuarios WHERE rol = 'admin' AND estado = 'aprobado'")->fetchColumn();
+}
+
 function puede_gestionar_libro($libro) {
     $yo = $_SESSION["usuario_id"] ?? null;
     if (!$yo) return false;

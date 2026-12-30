@@ -130,6 +130,24 @@ button:disabled { opacity: .6; cursor: wait; }
   display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
   background: var(--panel); border: 1px solid var(--linea); border-radius: 18px; padding: 14px 18px;
 }
+.tarjeta-usuario {
+  background: var(--panel); border: 1px solid var(--linea); border-radius: 18px; padding: 14px 18px;
+  display: grid; gap: 10px;
+}
+.tarjeta-usuario-cab {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+}
+.usuario-acciones { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.form-inline { display: inline-flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; background: none; border: 0; }
+.boton-chico { padding: 6px 14px; font-size: .95rem; margin: 2px; }
+.editor-usuario summary { list-style: none; display: inline-block; cursor: pointer; }
+.editor-usuario summary::-webkit-details-marker { display: none; }
+.editor-usuario[open] {
+  border-top: 1px dashed var(--linea); padding-top: 12px;
+}
+.editor-usuario-form { display: grid; gap: 8px; margin-top: 8px; }
+.editor-usuario-borrar { margin-top: 8px; padding-top: 8px; border-top: 1px solid color-mix(in srgb, var(--err-bd) 60%, transparent); display: flex; justify-content: flex-end; }
+.nota-chica { margin: 2px 0; font-size: .95rem; }
 .filtros-linea { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 18px; justify-content: center; }
 .detalle-json summary { cursor: pointer; font-size: .95rem; color: var(--suave); margin-top: 4px; }
 .detalle-json p { margin: 4px 0 0; font-size: .95rem; }

@@ -81,13 +81,18 @@ $mostradosRecuperar = [];
           <div>
             <span class="chip <?= $f["accion"] === "eliminar" ? "chip-alerta" : "chip-suave" ?>"><?= e(ucfirst($f["accion"])) ?></span>
             <strong><?= e($f["nombre"]) ?></strong> en <?= e($f["tabla"]) ?>:
-            <em>"<?= e($f["titulo"] ?? ("#" . $f["registro_id"])) ?>"</em>
+            <em>"<?= e($f["titulo"] ?? ($snap["nombre"] ?? ("#" . $f["registro_id"]))) ?>"</em>
             <br>
             <small class="texto-suave"><?= e($f["fecha"]) ?></small>
             <?php if (is_array($snap) && isset($snap["titulo"])): ?>
               <details class="detalle-json">
                 <summary>Ver datos anteriores</summary>
                 <p><strong>Título:</strong> <?= e($snap["titulo"]) ?> · <strong>Autor:</strong> <?= e($snap["autor"] ?? "-") ?> · <strong>Año:</strong> <?= e($snap["anio"] ?? "-") ?></p>
+              </details>
+            <?php elseif (is_array($snap) && isset($snap["correo"])): ?>
+              <details class="detalle-json">
+                <summary>Ver datos anteriores</summary>
+                <p><strong>Nombre:</strong> <?= e($snap["nombre"] ?? "-") ?> · <strong>Correo:</strong> <?= e($snap["correo"]) ?> · <strong>Rol:</strong> <?= e($snap["rol"] ?? "-") ?> · <strong>Estado:</strong> <?= e($snap["estado"] ?? "-") ?></p>
               </details>
             <?php endif; ?>
           </div>

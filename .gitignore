@@ -3,11 +3,12 @@ My library/
 My-Library/
 My-Library-estilo.zip
 
-# Variables de entorno y Vercel
+# Variables de entorno, Vercel y respaldos SQL con datos personales
 .env
 .env.*
 !.env.example
 .vercel/
+database/export_local.sql
 
 # Sistema y editores
 .DS_Store

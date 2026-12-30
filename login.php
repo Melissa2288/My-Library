@@ -5,6 +5,7 @@ if (isset($_SESSION["usuario_id"])) { header("Location: index.php"); exit; }
 
 $msg = "";
 $correo = "";
+$sinAdmin = !hay_admin_aprobado();
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $correo = strtolower(trim($_POST["correo"] ?? ""));
@@ -41,6 +42,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 </head>
 <body class="acceso">
   <h1>Iniciar sesión</h1>
+  <?php if ($sinAdmin): ?>
+    <div class="aviso aviso-info" role="status">
+      No hay administrador creado todavía. <a href="registro.php"><strong>Crea la primera cuenta aquí</strong></a>.
+    </div>
+  <?php endif; ?>
   <?php if ($msg): ?>
     <div class="aviso aviso-error" role="alert"><?= e($msg) ?></div>
   <?php endif; ?>
